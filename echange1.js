@@ -1,13 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-        
-// Projet Supabase partagé (unique) — le même pour loyer1, echange1 et echange2
-const supabaseUrl = 'https://rcsswdehfkcupmteflhb.supabase.co/';
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjc3N3ZGVoZmtjdXBtdGVmbGhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzMDcwMDMsImV4cCI6MjEwMDg4MzAwM30.wK5V88G58lMwkegnhNtK57vnnYHxQ6TPxwxJha7G_4M';
-
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-let myUserId = localStorage.getItem('myUserId') || crypto.randomUUID();
-localStorage.setItem('myUserId', myUserId);
+import { supabase, myUserId, escapeRow } from './db.js';
 
 const requestForm = document.getElementById('request-form');
 const requestsList = document.getElementById('requests-list');
@@ -139,6 +130,7 @@ const formatDate = (dateString) => {
 };
 
 const createRequestCard = (data) => {
+    data = escapeRow(data);
     const card = document.createElement('div');
     card.className = "request-card bg-white p-4 rounded-xl shadow-md border border-green-200 flex flex-col justify-between";
     
@@ -247,7 +239,7 @@ requestForm.addEventListener('submit', async (e) => {
         showNotification("Merci ! Votre demande a été publiée avec succès.", 'success');
     } catch (error) {
         console.error("Erreur détaillée de Supabase lors de l'insertion:", error);
-        setStatusMessage("Échec de la publication. Vérifiez la configuration de votre base de données Supabase.", 'error');
+        setStatusMessage("Échec de la publication. Réessayez dans un instant.", 'error');
     } finally {
         submitBtn.disabled = false;
         submitText.classList.remove('hidden');
@@ -341,11 +333,11 @@ const fetchInitialRequests = async () => {
         
     } catch (error) {
         console.error("Erreur détaillée de Supabase lors du chargement initial:", error);
-        setStatusMessage("Erreur lors du chargement des demandes. Vérifiez votre connexion et votre configuration Supabase.", 'error');
+        setStatusMessage("Erreur lors du chargement des demandes. Vérifiez votre connexion.", 'error');
     }
 };
 
-window.onload = () => {
+const init = () => {
     const hasAcknowledged = localStorage.getItem('acknowledged_welcome');
     if (!hasAcknowledged) {
         welcomeMessage.classList.remove('hidden');
@@ -361,10 +353,8 @@ window.onload = () => {
     updateCampusOptions(searchVilleInput, searchCampusDesireInput);
 
 
-    if (supabaseUrl === 'YOUR_SUPABASE_URL' || supabaseAnonKey === 'YOUR_SUPABASE_ANON_KEY') {
-        setStatusMessage("Veuillez d'abord configurer vos clés Supabase dans le code.", 'error');
-    } else {
-        fetchInitialRequests();
-        setupRealtimeListener();
-    }
+    fetchInitialRequests();
+    setupRealtimeListener();
 };
+
+init();

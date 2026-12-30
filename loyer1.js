@@ -1,11 +1,4 @@
-// ** Projet Supabase partagé (unique) — le même pour loyer1, echange1 et echange2 **
-const supabaseUrl = 'https://rcsswdehfkcupmteflhb.supabase.co/';
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjc3N3ZGVoZmtjdXBtdGVmbGhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzMDcwMDMsImV4cCI6MjEwMDg4MzAwM30.wK5V88G58lMwkegnhNtK57vnnYHxQ6TPxwxJha7G_4M';
-
-const supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
-
-let myUserId = localStorage.getItem('myUserId') || crypto.randomUUID();
-localStorage.setItem('myUserId', myUserId);
+import { supabase, myUserId, escapeRow } from './db.js';
 
 const requestForm = document.getElementById('request-form');
 const requestsList = document.getElementById('requests-list');
@@ -83,6 +76,7 @@ const formatDate = (dateString) => {
 };
 
 const createRequestCard = (data) => {
+    data = escapeRow(data);
     const card = document.createElement('div');
     card.className = "bg-white p-4 rounded-xl shadow-md border border-green-200 flex flex-col justify-between";
 
@@ -129,14 +123,14 @@ const renderRequests = (requests) => {
 
     document.querySelectorAll('.contact-btn').forEach(button => {
         button.addEventListener('click', (e) => {
-            const numero = e.target.dataset.numero;
+            const numero = e.currentTarget.dataset.numero;
             showMessageBox(`Numéro de téléphone: ${numero}. Vous pouvez le copier pour contacter l'étudiant.`);
         });
     });
 
     document.querySelectorAll('.delete-btn').forEach(button => {
         button.addEventListener('click', async (e) => {
-            const requestId = e.target.dataset.id;
+            const requestId = e.currentTarget.dataset.id;
             const confirmDelete = confirm("Êtes-vous sûr de vouloir supprimer cette annonce ?");
 
             if (confirmDelete) {
@@ -205,7 +199,7 @@ requestForm.addEventListener('submit', async (e) => {
         showMessageBox("Votre annonce a été publiée avec succès !");
     } catch (error) {
         console.error("Erreur détaillée de Supabase lors de l'insertion:", error);
-        setStatusMessage("Échec de la publication. Vérifiez la configuration de votre base de données Supabase.", 'error');
+        setStatusMessage("Échec de la publication. Réessayez dans un instant.", 'error');
     } finally {
         submitBtn.disabled = false;
         submitText.classList.remove('hidden');
@@ -219,7 +213,7 @@ document.getElementById('clear-form-btn').addEventListener('click', () => {
 });
 
 document.getElementById('copy-link-btn').addEventListener('click', () => {
-    const url = 'https://connect.emsi.info/loyer1.html';
+    const url = location.href;
     const tempInput = document.createElement('textarea');
     document.body.appendChild(tempInput);
     tempInput.value = url;
@@ -257,18 +251,16 @@ const fetchInitialRequests = async () => {
     } catch (error) {
         console.error("Erreur détaillée de Supabase lors du chargement initial:", error);
         loadingRequests.classList.add('hidden');
-        setStatusMessage("Erreur lors du chargement des annonces. Vérifiez votre connexion et votre configuration Supabase.", 'error');
+        setStatusMessage("Erreur lors du chargement des annonces. Vérifiez votre connexion.", 'error');
     }
 };
 
-window.onload = () => {
+const init = () => {
     // Initialisation dynamique des campus au chargement
     updateCampusOptions(submissionVilleInput, submissionCampusInput);
     updateCampusOptions(searchVilleInput, searchCampusInput);
-    if (supabaseUrl === 'YOUR_SUPABASE_URL' || supabaseAnonKey === 'YOUR_SUPABASE_ANON_KEY') {
-        setStatusMessage("Veuillez d'abord configurer vos clés Supabase dans le code.", 'error');
-    } else {
-        fetchInitialRequests();
-        setupRealtimeListener();
-    }
+    fetchInitialRequests();
+    setupRealtimeListener();
 };
+
+init();

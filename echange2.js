@@ -1,15 +1,6 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-        
-// Projet Supabase partagé (unique) — le même pour loyer1, echange1 et echange2
-const SUPABASE_TABLE_NAME = 'group_swaps'; 
-const supabaseUrl = 'https://rcsswdehfkcupmteflhb.supabase.co/';
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjc3N3ZGVoZmtjdXBtdGVmbGhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzMDcwMDMsImV4cCI6MjEwMDg4MzAwM30.wK5V88G58lMwkegnhNtK57vnnYHxQ6TPxwxJha7G_4M';
+import { supabase, myUserId, escapeRow } from './db.js';
 
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-let myUserId = localStorage.getItem('myUserId') || crypto.randomUUID();
-localStorage.setItem('myUserId', myUserId);
-
+const SUPABASE_TABLE_NAME = 'group_swaps';
 const requestForm = document.getElementById('request-form');
 const requestsList = document.getElementById('requests-list');
 const messageBox = document.getElementById('message-box');
@@ -181,6 +172,7 @@ const formatDate = (dateString) => {
 };
 
 const createRequestCard = (data) => {
+    data = escapeRow(data);
     const card = document.createElement('div');
     card.className = "request-card bg-white p-4 rounded-xl shadow-md border border-green-200 flex flex-col justify-between";
     
@@ -385,7 +377,7 @@ const fetchInitialRequests = async () => {
     }
 };
 
-window.onload = () => {
+const init = () => {
     const hasAcknowledged = localStorage.getItem('acknowledged_welcome_group'); // Nouvelle clé pour le message de bienvenue
     if (!hasAcknowledged) {
         welcomeMessage.classList.remove('hidden');
@@ -405,3 +397,5 @@ window.onload = () => {
     setupRealtimeListener();
     
 };
+
+init();
